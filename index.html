@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>E-commerce Automation — Polished UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    :root { --bg-card: rgba(255,255,255,0.86); }
+    [data-theme="dark"] { --bg-card: rgba(7,20,40,0.8); --muted:#a8b3c7; --text:#e6eef8; }
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    /* subtle max height for console in small screens */
+    @media (max-width: 1024px) {
+      #console { max-height: 260px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 p-8" data-theme="light">
+
+  <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Primary area (left) -->
+    <section class="lg:col-span-8 bg-[color:var(--bg-card)] rounded-2xl p-8 shadow-lg border border-slate-100">
+      <header class="flex items-start justify-between gap-6">
+        <div>
+          <h1 class="text-3xl lg:text-4xl font-extrabold text-indigo-700 leading-tight">E-commerce Automation</h1>
+          <p class="mt-1 text-sm text-slate-500">Simulate E2E runs, capture failures, and inspect logs — now with cleaner spacing and layout.</p>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <label class="flex items-center gap-3 text-sm text-slate-600">
+            Theme
+            <input id="theme-toggle" type="checkbox" class="w-12 h-6 rounded-full appearance-none bg-slate-200 relative cursor-pointer" />
+          </label>
+        </div>
+      </header>
+
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Order Card -->
+        <div class="rounded-xl bg-white p-6 border border-slate-100 shadow-sm">
+          <h2 class="text-lg font-semibold text-slate-800 mb-4">Place Test Order</h2>
+
+          <form id="order-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="name" placeholder="Full name" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300" required>
+              <input id="email" type="email" placeholder="Email address" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300" required>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="product" placeholder="Product name" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300" required>
+              <input id="quantity" type="number" min="1" value="1" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300" required>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button id="place-order" type="submit" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-full shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3 3h2l.4 2M7 13h6l4-8H5.4"/></svg>
+                Place Order
+              </button>
+
+              <button id="quick-fail" type="button" class="ml-auto inline-flex items-center gap-2 text-sm text-red-600 px-3 py-2 rounded-lg border border-red-100 hover:bg-red-50">
+                Force Fail
+              </button>
+            </div>
+
+            <p id="order-feedback" class="text-sm text-green-700 opacity-0 transition-opacity">Order queued</p>
+          </form>
+        </div>
+
+        <!-- Automation Card -->
+        <div class="rounded-xl bg-white p-6 border border-slate-100 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-800 mb-2">Automation Dashboard</h2>
+            <p class="text-sm text-slate-500 mb-4">Run tests, view the latest run result, and inspect a screenshot on failure.</p>
+
+            <div class="space-y-4">
+              <button id="run-test-button" class="w-full inline-flex items-center justify-center gap-3 px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold shadow-md hover:scale-[1.01] transform transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 4v12l12-6z"/></svg>
+                Run Automation Test
+              </button>
+
+              <div id="loading-indicator" class="hidden flex items-center gap-3 text-sm text-slate-500">
+                <div class="w-8 h-8 border-4 border-indigo-300 border-t-transparent rounded-full animate-spin"></div>
+                <span>Running — collecting logs…</span>
+              </div>
+
+              <div id="result-display" class="hidden mt-2 p-3 rounded-lg border">
+                <div class="flex items-center justify-between gap-4">
+                  <div>
+                    <p class="text-xs text-slate-500">Latest result</p>
+                    <p id="test-status" class="text-2xl font-extrabold"></p>
+                  </div>
+                  <div id="result-badge" class="px-3 py-1 rounded-full text-sm font-semibold"></div>
+                </div>
+
+                <div id="screenshot-container" class="mt-4 hidden">
+                  <p class="text-xs text-slate-500 mb-2">Failure screenshot</p>
+                  <div class="border rounded-lg overflow-hidden bg-slate-50">
+                    <img id="failure-screenshot" alt="failure screenshot" class="w-full h-auto object-contain">
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="mt-6 text-xs text-slate-400">
+            Tip: Click “Force Fail” then run the test to preview a failure screenshot.
+          </div>
+        </div>
+      </div>
+
+      <!-- Run history -->
+      <div class="mt-8">
+        <h3 class="text-sm font-semibold text-slate-700 mb-3">Run History</h3>
+        <div id="history" class="space-y-3 max-h-56 overflow-auto pr-2">
+          <!-- Entries populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Sidebar (right) -->
+    <aside class="lg:col-span-4 space-y-6">
+      <div class="rounded-2xl p-6 bg-white border border-slate-100 shadow-sm">
+        <p class="text-xs text-slate-500">Last run duration</p>
+        <p id="last-duration" class="text-2xl font-bold text-slate-800 mt-2">—</p>
+      </div>
+
+      <div class="rounded-2xl p-4 bg-white border border-slate-100 shadow-sm flex-1 flex flex-col">
+        <p class="text-xs text-slate-500 mb-3">Live Console</p>
+        <div id="console" class="flex-1 bg-slate-50 rounded-md p-3 text-xs text-slate-700 overflow-auto font-mono">
+          No logs yet.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- JavaScript: improved spacing + logic (run simulation, history, console, theme toggle) -->
+  <script>
+    (function() {
+      const runBtn = document.getElementById('run-test-button');
+      const loading = document.getElementById('loading-indicator');
+      const resultDisplay = document.getElementById('result-display');
+      const testStatus = document.getElementById('test-status');
+      const resultBadge = document.getElementById('result-badge');
+      const screenshotContainer = document.getElementById('screenshot-container');
+      const failureScreenshot = document.getElementById('failure-screenshot');
+      const historyEl = document.getElementById('history');
+      const consoleEl = document.getElementById('console');
+      const lastDuration = document.getElementById('last-duration');
+      const orderForm = document.getElementById('order-form');
+      const orderFeedback = document.getElementById('order-feedback');
+      const quickFail = document.getElementById('quick-fail');
+      const themeToggle = document.getElementById('theme-toggle');
+
+      // small base64 placeholder image (trimmed for demo)
+      const mockFailureScreenshot = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABlUlEQVR4nO3aMQ6CMBBF0b5v//Stt2OqQyqk6c7aKk2cX5sM4gQIECAAAECBAgQIEBAsD4E0h2s0N4e9m9vK/A7gkQIAAAQIECBAgQIAAAQJ8g7gJ8x/qe0q7i0z1Y3+rw3A8gQIECAAAECBAgQIECAAAECBD5F8g7gL8h9r9e9m9vL8B8wQIECBAgAABAgQIECBAgAABAgQ+RXyDuAvyH2v17mb28vwHzBAgQIECAAAECBAgQIECAAAECBPkXyDuAvyH2v17mb28vwHzBAgQIECAAAECBAgQIECAAAECBPkXyDuAvyH2v17mb28vwHzBAgQIECAAAECBAgQIECAAAECfIB+gQ8+GAGeW9n7EAAAAASUVORK5CYII=";
+
+      let forcedFail = false;
+      quickFail.addEventListener('click', () => {
+        forcedFail = true;
+        quickFail.classList.add('bg-red-50');
+        quickFail.textContent = 'Fail armed';
+        setTimeout(() => {
+          quickFail.classList.remove('bg-red-50');
+          quickFail.textContent = 'Force Fail';
+        }, 2400);
+        appendLog('Manual fail armed by user');
+      });
+
+      function appendLog(text) {
+        const time = new Date().toLocaleTimeString();
+        if (consoleEl.textContent.trim() === 'No logs yet.') consoleEl.textContent = '';
+        const line = document.createElement('div');
+        line.textContent = `[${time}] ${text}`;
+        consoleEl.appendChild(line);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+      }
+
+      function addHistoryEntry({status, duration, meta}) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'p-3 rounded-lg border flex items-center justify-between gap-3 bg-white';
+        wrapper.innerHTML = `
+          <div>
+            <div class="text-sm font-semibold">${status}</div>
+            <div class="text-xs text-slate-500">${meta}</div>
+          </div>
+          <div class="text-xs text-slate-400">${duration}s</div>
+        `;
+        historyEl.prepend(wrapper);
+        while (historyEl.children.length > 12) historyEl.removeChild(historyEl.lastChild);
+      }
+
+      orderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const product = document.getElementById('product').value.trim();
+        const qty = document.getElementById('quantity').value;
+        orderFeedback.style.opacity = '1';
+        orderFeedback.textContent = `Order queued: ${product} ×${qty} — placed by ${name}.`;
+        appendLog(`Order placed for ${product} ×${qty} by ${name}`);
+        setTimeout(() => { orderFeedback.style.opacity = '0'; }, 2600);
+        orderForm.reset();
+      });
+
+      runBtn.addEventListener('click', () => {
+        screenshotContainer.classList.add('hidden');
+        failureScreenshot.src = '';
+        resultDisplay.classList.add('hidden');
+        appendLog('Starting automation run…');
+        loading.classList.remove('hidden');
+        runBtn.setAttribute('disabled', '');
+
+        const start = Date.now();
+
+        setTimeout(() => {
+          const duration = ((Date.now() - start) / 1000).toFixed(1);
+          loading.classList.add('hidden');
+
+          const passed = forcedFail ? false : (Math.random() < 0.82);
+          const statusText = passed ? 'PASS' : 'FAIL';
+
+          resultDisplay.classList.remove('hidden');
+          testStatus.textContent = statusText;
+          resultBadge.textContent = passed ? 'success' : 'failure';
+          resultBadge.className = passed
+            ? 'px-3 py-1 rounded-full text-sm font-semibold bg-green-50 text-green-700'
+            : 'px-3 py-1 rounded-full text-sm font-semibold bg-red-50 text-red-700';
+          testStatus.className = passed ? 'text-2xl font-extrabold text-green-700' : 'text-2xl font-extrabold text-red-600';
+
+          if (!passed) {
+            failureScreenshot.src = 'data:image/png;base64,' + mockFailureScreenshot;
+            screenshotContainer.classList.remove('hidden');
+            appendLog('Run failed — screenshot captured.');
+          } else {
+            appendLog('Run passed.');
+          }
+
+          addHistoryEntry({status: statusText, duration, meta: forcedFail ? 'Manual fail' : 'Auto run'});
+          lastDuration.textContent = duration;
+
+          forcedFail = false;
+          runBtn.removeAttribute('disabled');
+        }, 900 + Math.random() * 1000);
+      });
+
+      // theme toggle
+      themeToggle.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          document.body.setAttribute('data-theme', 'dark');
+          document.body.style.background = 'linear-gradient(180deg,#071428 0%, #081326 100%)';
+          document.body.classList.add('text-white');
+        } else {
+          document.body.setAttribute('data-theme', 'light');
+          document.body.style.background = '';
+          document.body.classList.remove('text-white');
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>

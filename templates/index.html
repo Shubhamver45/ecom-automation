@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>E‑commerce Order Form — Modern Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* subtle glass card and gentle animations */
+    .glass { background: rgba(255,255,255,0.7); backdrop-filter: blur(6px); }
+    .fade-up { transform: translateY(6px); opacity: 0; animation: fadeUp .45s ease forwards; }
+    @keyframes fadeUp { to { transform: translateY(0); opacity: 1; } }
+    .btn-accent { background: linear-gradient(90deg,#6d28d9,#4f46e5); }
+    /* small responsive tweaks for very narrow screens */
+    @media (max-width:640px) { .two-col { grid-template-columns: 1fr !important } }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-slate-50 to-white min-h-screen text-slate-800">
+  <header class="max-w-6xl mx-auto p-6 sm:p-10">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">E‑commerce Order Form</h1>
+        <p class="text-slate-500 mt-1">End-to-end test dashboard with observability (screenshots on failure)</p>
+      </div>
+      <div class="hidden sm:flex items-center gap-4">
+        <span class="text-sm text-slate-500">Status</span>
+        <div id="status-pill" class="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700">Ready</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 pb-12">
+    <div class="grid two-col grid-cols-2 gap-8">
+      <!-- Left: Form card -->
+      <section class="glass rounded-2xl p-6 sm:p-8 shadow-lg fade-up">
+        <h2 class="text-xl font-semibold mb-4">Place a Test Order</h2>
+        <form id="order-form" action="/submit-order" method="post" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm text-slate-600 mb-1">Name</label>
+              <input name="name" required class="w-full border border-slate-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300" placeholder="Your name" />
+            </div>
+            <div>
+              <label class="block text-sm text-slate-600 mb-1">Email</label>
+              <input name="email" type="email" class="w-full border border-slate-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300" placeholder="you@company.com" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-sm text-slate-600 mb-1">Product</label>
+              <input name="product" class="w-full border border-slate-200 rounded-md px-3 py-2" value="Widget Pro" />
+            </div>
+            <div>
+              <label class="block text-sm text-slate-600 mb-1">Quantity</label>
+              <input name="quantity" type="number" min="1" value="1" class="w-full border border-slate-200 rounded-md px-3 py-2" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm text-slate-600 mb-1">Address</label>
+            <textarea name="address" rows="3" class="w-full border border-slate-200 rounded-md px-3 py-2" placeholder="Shipping address"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button id="place-order-btn" type="submit" class="btn-accent text-white px-5 py-2 rounded-md shadow-md hover:opacity-95">Place order</button>
+
+            <div class="text-sm text-slate-500">Quick demo order for testing automation</div>
+          </div>
+        </form>
+
+        <div class="mt-6 text-xs text-slate-500">Tip: Use the "Run Test" button on the right to let Selenium automate this form and capture a screenshot if anything fails.</div>
+      </section>
+
+      <!-- Right: Automation dashboard card -->
+      <aside class="glass rounded-2xl p-6 sm:p-8 shadow-lg fade-up" style="animation-delay: .05s">
+        <h2 class="text-xl font-semibold mb-3">Automation</h2>
+        <p class="text-sm text-slate-600 mb-4">Trigger the end-to-end Selenium test and view results directly in the UI.</p>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex gap-3">
+            <button id="run-test" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-md shadow">Run E2E Test (headless)</button>
+            <button id="run-test-vis" class="bg-white border border-slate-200 px-3 py-2 rounded-md">Run (visible)</button>
+          </div>
+
+          <div id="result" class="hidden p-3 rounded-md"></div>
+
+          <div id="screenshot-box" class="hidden mt-3 border border-slate-100 rounded-md overflow-hidden">
+            <div class="p-3 bg-slate-50 flex items-center justify-between">
+              <div class="text-sm text-slate-600">Latest failure screenshot</div>
+              <div class="text-xs text-slate-500" id="screenshot-file"></div>
+            </div>
+            <div id="screenshot-img" class="p-3 bg-white flex items-center justify-center">
+              <!-- image injected here -->
+            </div>
+          </div>
+
+          <div class="mt-4 text-sm text-slate-500">CI: GitHub Actions runs the same test on every push.</div>
+        </div>
+
+        <div class="mt-6">
+          <details class="text-sm text-slate-500">
+            <summary class="cursor-pointer">Advanced</summary>
+            <ul class="mt-2 ml-4 list-disc text-slate-500">
+              <li>Screenshots saved to <code>screenshots/</code></li>
+              <li>Runner uses <code>webdriver-manager</code> to match ChromeDriver</li>
+            </ul>
+          </details>
+        </div>
+      </aside>
+    </div>
+
+    <!-- footer small -->
+    <footer class="max-w-6xl mx-auto mt-8 text-center text-sm text-slate-400">Built with ❤️ • Selenium · Flask · Pytest · GitHub Actions</footer>
+  </main>
+
+  <script>
+    // lightweight UI logic — same endpoints as before
+    const runBtn = document.getElementById('run-test');
+    const runVisBtn = document.getElementById('run-test-vis');
+    const result = document.getElementById('result');
+    const sbox = document.getElementById('screenshot-box');
+    const simg = document.getElementById('screenshot-img');
+    const sfile = document.getElementById('screenshot-file');
+    const statusPill = document.getElementById('status-pill');
+
+    function setStatus(text, colorClass) {
+      statusPill.textContent = text;
+      statusPill.className = 'px-3 py-1 rounded-full text-sm font-medium ' + colorClass;
+    }
+
+    async function runTest(headless = true) {
+      runBtn.disabled = true; runVisBtn.disabled = true;
+      runBtn.textContent = 'Running...';
+      setStatus('Running', 'bg-amber-100 text-amber-700');
+      result.classList.add('hidden'); sbox.classList.add('hidden'); simg.innerHTML = '';
+      try {
+        const res = await fetch('/run-test', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ headless })
+        });
+        const json = await res.json();
+        result.classList.remove('hidden');
+        if (json.status === 'pass') {
+          result.innerHTML = `<div class="p-3 bg-green-50 text-green-700 rounded">✅ Test passed: ${json.message || 'Order placed successfully'}</div>`;
+          setStatus('Healthy', 'bg-green-100 text-green-700');
+        } else {
+          result.innerHTML = `<div class="p-3 bg-red-50 text-red-700 rounded">❌ Test failed: ${json.error || 'unknown'}</div>`;
+          setStatus('Fail', 'bg-red-100 text-red-700');
+          if (json.screenshot) {
+            const img = new Image(); img.src = 'data:image/png;base64,' + json.screenshot; img.style.maxWidth = '100%'; img.style.maxHeight = '360px';
+            simg.appendChild(img);
+            sfile.textContent = json.file || '';
+            sbox.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        result.classList.remove('hidden');
+        result.innerHTML = `<div class="p-3 bg-red-50 text-red-700 rounded">❌ Request error: ${err.message}</div>`;
+        setStatus('Error', 'bg-red-100 text-red-700');
+      } finally {
+        runBtn.disabled = false; runVisBtn.disabled = false; runBtn.textContent = 'Run E2E Test (headless)';
+      }
+    }
+
+    runBtn.addEventListener('click', () => runTest(true));
+    runVisBtn.addEventListener('click', () => runTest(false));
+
+    // small UX: hide result on form submit (to keep UI tidy when user places a manual order)
+    document.getElementById('order-form').addEventListener('submit', () => {
+      result.classList.add('hidden'); sbox.classList.add('hidden'); setStatus('Ready', 'bg-green-100 text-green-700');
+    });
+  </script>
+</body>
+</html>
